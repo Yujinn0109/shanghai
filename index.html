@@ -239,6 +239,10 @@ section{margin-top:96px}
 .bigview.msg .bv-zh{font-size:clamp(19px,5.4vw,30px);line-height:1.55;font-weight:500;word-break:normal}
 .cg-txt .ms{white-space:pre-line;word-break:normal}
 .msg-open{display:block;margin-top:8px}
+.go{display:block;margin-top:8px;background:rgba(255,255,255,.62);border-radius:8px;padding:9px 11px}
+.go-t{display:block;font-size:12.5px;font-weight:600}
+.go-z{display:block;font-size:14px;font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',sans-serif}
+.go-b{display:flex;gap:6px;margin-top:6px}
 .cg-txt .ad{font-size:11.5px}
 .bv-ko{font-size:15px;color:#333}
 .cg-btn.big{background:var(--lime);border-color:var(--lime)}
@@ -285,6 +289,7 @@ section{margin-top:96px}
   .day-r{padding:6px 12px}
   .day-r li{grid-template-columns:50px 1fr;gap:10px;padding:11px 0;font-size:14.5px}
   .day-r .note{font-size:13px}
+  .go .cg-btn{padding:8px 14px;font-size:13px}
 
   .alert-grid,.res-grid,.cost-wrap,.map-grid,.check-grid,.short-grid,.cg-grid{grid-template-columns:1fr}
   .res{min-height:0}
@@ -435,8 +440,26 @@ section{margin-top:96px}
 /* ================================================================
    ✏️ 여기(DATA)만 수정하면 됩니다
    - 일정 항목: {t:"시간", x:"내용", n:"메모", k:"한국시간", hl:true(강조), draft:true(제안)}
+   - go:["hotel"] 을 넣으면 택시 도착지 칸이 생겨요 (목록은 아래 SPOT)
    - 예약 status: todo(미정) | wait(대기) | done(확정)
    ================================================================ */
+/* 🚕 택시 도착지 — 일정(go)과 복붙 섹션에서 같이 써요 */
+const SPOT = {
+  hotel:  { ko:"우리 호텔 (그랜드 하얏트 상하이)", zh:"上海金茂君悦大酒店", addr:"上海市浦东新区世纪大道88号" },
+  taikoo: { ko:"난징시루 (싱예타이구후이 쇼핑몰)", zh:"兴业太古汇", addr:"上海市静安区石门一路288号" },
+  first:  { ko:"난징루 제일백화점 (헌지우이치엔 · 난징동루 입구)", zh:"第一百货商业中心", addr:"上海市黄浦区南京东路830号" },
+  bund:   { ko:"와이탄 전망대", zh:"外滩观景台", addr:"上海市黄浦区中山东一路" },
+  stage:  { ko:"The Stage 전망대", zh:"The Stage白玉兰观景台", addr:"上海市虹口区东大名路501号" },
+  yuyuan: { ko:"예원 옛거리", zh:"豫园商城" },
+  ifc:    { ko:"IFC몰 (라오지스)", zh:"上海国金中心商场", url:"https://surl.amap.com/GmNCAdre1t" },
+  disney: { ko:"디즈니랜드", zh:"上海迪士尼乐园", url:"https://surl.amap.com/oQRfXmVM0Ck" },
+  lann:   { ko:"LANN 정대광장점", zh:"蘭泰式古法按摩(正大广场店)", addr:"上海市浦东新区陆家嘴西路168号6楼" },
+  tyx:    { ko:"도원향 1호점", zh:"桃源乡", addr:"上海市黄浦区南京东路505号4楼" },
+  zjj:    { ko:"주가각 관광객 센터", zh:"朱家角古镇游客中心", addr:"上海市青浦区朱家角镇课植园路555号" },
+  sha:    { ko:"홍차오공항 1터미널 (출발층)", zh:"上海虹桥国际机场T1航站楼 出发层" },
+  pvg:    { ko:"푸동 국제공항", zh:"浦东国际机场", url:"https://surl.amap.com/LME1Z1ddFM" },
+};
+
 /* 호텔 프런트에 보여줄 예약 부탁 메시지 */
 const HOTEL_MSG = `您好！可以麻烦您帮我们预订一家餐厅吗？
 
@@ -462,40 +485,41 @@ const DATA = {
         {t:"06:00", x:"인천공항 도착 — 출발 3시간 전", n:"아시아나는 2026년 1월부터 T2 이전 — 출발 전 앱/e티켓에서 터미널 재확인"},
         {t:"09:05", x:"OZ361 인천 출발 (B777)", hl:true, n:"비행 약 2시간 · 이코노미(S) · 525마일 적립"},
         {t:"10:05", x:"상하이 푸동(PVG) 도착", k:"11:05", n:"시차 −1시간 · 한국 여권 무비자 입국 · 입국카드 작성"},
-        {t:"11:30", x:"공항 → 호텔 이동", k:"12:30", n:"택시/디디 약 45~60분 · 3인+캐리어면 택시가 제일 편해요"},
+        {t:"11:30", x:"공항 → 호텔 이동", k:"12:30", go:["hotel"], n:"약 45~60분 · 공식 택시는 도착층 밖 승강장, 디디는 주차장 쪽 \"网约车\" 표지판 따라가기 · 캐리어 3개면 큰 차로 호출"},
         {t:"12:30", x:"그랜드 하얏트 도착 · 짐 맡기기", k:"13:30", msg:true, n:"체크인은 15:00부터 — 짐만 맡기고 출발, 점심은 간단히 간식으로\n이때 프런트에 내일 라오지스 예약 부탁하기 (밤에 체크인할 땐 식당이 닫았을 수 있어요)"},
-        {t:"14:00", x:"난징시루 산책 · 쇼핑", k:"15:00", hl:true, n:"루자쭈이역 → 지하철 2호선 난징시루역, 환승 없음"},
-        {t:"17:00", x:"맛집 저녁 — 헌지우이치엔 양꼬치", k:"18:00", draft:true, n:"난징루 제일백화점점 · 인민광장역 근처라 난징동루로 바로 이어져요 · 위챗 미니프로그램으로 줄서기"},
-        {t:"18:45", x:"난징동루 보행가 · 미니소랜드", k:"19:45", hl:true, n:"지하철 2호선 난징동루역 · 미니소랜드는 南京东路479号"},
-        {t:"20:00", x:"와이탄(번드) 야경", k:"21:00", hl:true, n:"난징동루 끝까지 걸어가면 바로 강변 · 조명 꺼지는 시간은 당일 확인"},
-        {t:"선택", x:"The Stage 전망대 또는 예원 옛거리", draft:true, n:"이동시간 보고 하나만 — 무리면 패스"},
-        {t:"21:30", x:"호텔 복귀 · 체크인", k:"22:30", n:"라오지스 예약됐는지 확인 · 3인 1실 엑스트라베드도 같이 확인"},
+        {t:"14:00", x:"난징시루 산책 · 쇼핑", k:"15:00", hl:true, go:["taikoo"], n:"쇼핑몰 앞에서 내려 난징시루를 걸어서 구경"},
+        {t:"17:00", x:"맛집 저녁 — 헌지우이치엔 양꼬치", k:"18:00", draft:true, go:["first"], n:"제일백화점 안 · 밥 먹고 나오면 바로 난징동루 보행가 · 위챗 미니프로그램으로 줄서기"},
+        {t:"18:45", x:"난징동루 보행가 · 미니소랜드", k:"19:45", hl:true, n:"여기만 걸어서 이동 — 차가 못 들어가는 보행자 거리예요 · 제일백화점에서 미니소랜드(南京东路479号)까지 약 10분"},
+        {t:"20:00", x:"와이탄(번드) 야경", k:"21:00", hl:true, go:["bund"], n:"미니소랜드에서 걸으면 약 15분 — 밤엔 막혀서 걷는 게 더 빠를 수 있어요 · 조명 꺼지는 시간은 당일 확인"},
+        {t:"선택", x:"The Stage 전망대 또는 예원 옛거리", draft:true, go:["stage","yuyuan"], n:"이동시간 보고 하나만 — 무리면 패스"},
+        {t:"21:30", x:"호텔 복귀 · 체크인", k:"22:30", go:["hotel"], n:"와이탄 강변길은 정차 금지 — 강변에서 한두 블록 안쪽으로 걸어가 디디 부르기. 미터기 안 켜는 호객 택시는 타지 않기\n라오지스 예약됐는지 확인 · 3인 1실 엑스트라베드도 같이 확인"},
       ]},
     { d:"12/29", w:"화", area:"disney", icon:"castle",
       title:"여유로운<br>디즈니 데이", ko:"IFC몰 라오지스 점심 → 오후 2시 입장 → 주토피아 · 놀이기구 · 불꽃놀이",
       plan:[
         {t:"09:30", x:"호텔에서 늦잠 · 준비", k:"10:30", n:"10:30까지 · 디즈니 입장용 여권 챙기기"},
-        {t:"10:30", x:"걸어서 IFC몰 이동", k:"11:30"},
+        {t:"10:30", x:"걸어서 IFC몰 이동", k:"11:30", go:["ifc"], n:"도보 약 10분 · 춥거나 비 오면 택시로"},
         {t:"11:00", x:"라오지스 점심 (IFC몰 3층)", k:"12:00", hl:true, n:"12:00까지 · 자리가 없으면 11:30으로 — 이 경우 식사를 조금 서둘러야 해요"},
-        {t:"12:00", x:"디디 호출 · 디즈니로 출발", k:"13:00", n:"12:15까지 출발"},
+        {t:"12:00", x:"디디 호출 · 디즈니로 출발", k:"13:00", go:["disney"], n:"IFC몰 앞에서 12:15까지 출발 · 입구 바로 앞은 정차가 안 돼서 앱이 정해주는 하차장에서 내려 조금 걸어요"},
         {t:"13:00", x:"디즈니 도착 · 보안검색", k:"14:00", n:"13:00~13:30 전후 도착"},
         {t:"14:00", x:"디즈니랜드 입장 목표", k:"15:00", hl:true, n:"들어가자마자 앱에서 대기시간 확인"},
         {t:"오후", x:"주토피아 '핫 퍼수트' 먼저", hl:true, n:"오후 입장이라 시간이 짧아요 — 꼭 타고 싶은 건 프리미어 액세스(유료) 고려"},
         {t:"이어서", x:"트론 · 캐리비안의 해적 · 소어링", n:"대기 짧은 순서로 골라 타기"},
         {t:"저녁", x:"파크 안 저녁", draft:true, n:"모바일 주문 가능"},
         {t:"밤", x:"성 앞 불꽃놀이", hl:true, n:"시간은 당일 앱에서 확인 (20:00 또는 21:15라는 후기가 섞여 있어요) · 핫팩·목도리"},
-        {t:"쇼 후", x:"LANN 또는 도원향 마사지", draft:true, n:"LANN 정대광장점은 호텔 근처 · 예전 정보로 23:00 마감이라 빠듯해요 — 미리 전화·예약 확인, 안 맞으면 바로 호텔로"},
+        {t:"쇼 후", x:"LANN 또는 도원향 마사지", draft:true, go:["lann","tyx"], n:"LANN 정대광장점은 호텔 근처 · 예전 정보로 23:00 마감이라 빠듯해요 — 미리 전화·예약 확인, 안 맞으면 바로 호텔로"},
+        {t:"귀가", x:"디즈니에서 택시 타기 → 호텔", go:["hotel"], n:"출구에서 약 10분 걸어가야 해요 — 디디는 迪士尼停车场上下客区(출구에서 오른쪽) 또는 生态园路上下客区(왼쪽)\n쇼 끝나고 몰리니 걸어가면서 미리 호출 · 위치는 2025년 10월 기준이라 앱 안내 우선"},
       ]},
     { d:"12/30", w:"수", area:"puxi", fly:true, icon:"bridge",
       title:"주가각<br>수향마을 여행", ko:"체크아웃 → 주가각 운하 · 나룻배 · 전통거리 → 홍차오공항 → 김포",
       plan:[
-        {t:"08:30", x:"호텔 체크아웃 · 짐 챙겨서 출발", k:"09:30", n:"호텔로 다시 안 돌아와요 — 여권·두고 온 물건 확인! 택시/디디 약 1시간~1시간 20분"},
+        {t:"08:30", x:"호텔 체크아웃 · 짐 챙겨서 출발", k:"09:30", go:["zjj"], n:"호텔로 다시 안 돌아와요 — 여권·두고 온 물건 확인! 약 1시간~1시간 30분 · 캐리어 3개면 큰 차로 호출"},
         {t:"09:50", x:"주가각 도착 · 관광객 센터", k:"10:50", hl:true, n:"캐리어 보관이 되는지 관광객 센터에 먼저 물어보기 (확인된 정보는 없어요)"},
         {t:"10:15", x:"나룻배 타고 운하 한 바퀴", k:"11:15", hl:true, n:"배 한 척 단위 요금(최대 6인) · 운영 8:30~17:00"},
         {t:"11:00", x:"방생교 · 북대가 전통거리", k:"12:00", hl:true, n:"돌다리에서 사진 → 골목 구경 · 길거리 간식"},
         {t:"12:00", x:"마을에서 점심", k:"13:00", draft:true},
-        {t:"13:00", x:"마을 출발 → 홍차오공항", k:"14:00", hl:true, n:"택시/디디 · 대안: 지하철 17호선 주자자오역 → 홍차오기차역 → 10호선 T1"},
-        {t:"15:00", x:"홍차오공항(SHA) T1 도착 목표", k:"16:00", hl:true, n:"⚠️ 푸동 아님! 홍차오 · 국제선은 1터미널 · 늦어도 16:15까지"},
+        {t:"13:00", x:"마을 출발 → 홍차오공항", k:"14:00", hl:true, go:["sha"], n:"관광객 센터 앞으로 돌아와서 디디 부르기 · 기사님께 꼭 T1(1터미널)이라고 확인"},
+        {t:"15:00", x:"홍차오공항(SHA) T1 도착 목표", k:"16:00", hl:true, n:"⚠️ 푸동 아님! 홍차오 · 국제선은 1터미널 출발층 1~5번 문 쪽에서 내리기 · 늦어도 16:15까지"},
         {t:"18:15", x:"OZ3625 홍차오 출발 (A32Q)", k:"19:15", hl:true, n:"공동운항편일 수 있음 — 체크인 카운터(운항 항공사) 공항에서 확인"},
         {t:"21:20", x:"김포공항 도착 (한국시간)", hl:true, n:"⚠️ 인천 아님! 김포 — 귀가 동선 미리 체크"},
       ]},
@@ -556,8 +580,9 @@ const DATA = {
     "이동": [
       { name:"푸동공항 → 호텔 택시", note:"약 45~60분 · 3인 1대", amt:"≈150~200 CNY" },
       { name:"호텔 ↔ 디즈니 택시 왕복", note:"편도 약 40분", amt:"≈200 CNY" },
-      { name:"호텔 → 주가각 택시", note:"약 1시간~1시간 20분 · 3인 1대", amt:"" },
-      { name:"주가각 → 홍차오공항 택시", note:"지하철 17호선 + 10호선이 저렴한 대안", amt:"" },
+      { name:"호텔 → 주가각 택시", note:"시내(북와이탄)에서 통행료 포함 206 CNY 후기 · 3인 1대", amt:"≈200~250 CNY" },
+      { name:"주가각 → 홍차오공항 택시", note:"3인 1대", amt:"" },
+      { name:"첫날 시내 택시", note:"호텔 → 난징시루 → 난징동루 → 와이탄 → 호텔", amt:"" },
       { name:"루자쭈이 ↔ 와이탄 페리", note:"편도 · 교통카드/QR", amt:"2 CNY/인" },
     ],
     "입장 · 기타": [
@@ -606,12 +631,7 @@ const DATA = {
   /* 📋 복붙 · 고덕지도 — zh: 복사될 중국어(검색창에 붙여넣기) / url: 고덕지도 링크 */
   places: {
     "🚕 택시용 — 기사님께 보여주기": [
-      { big:true, ko:"우리 호텔 (그랜드 하얏트 상하이)", zh:"上海金茂君悦大酒店", addr:"上海市浦东新区世纪大道88号" },
-      { big:true, ko:"홍차오 국제공항", zh:"虹桥国际机场", url:"https://surl.amap.com/pP8ne2l1xgwM" },
-      { big:true, ko:"푸동 국제공항", zh:"浦东国际机场", url:"https://surl.amap.com/LME1Z1ddFM" },
-      { big:true, ko:"디즈니랜드", zh:"上海迪士尼乐园", url:"https://surl.amap.com/oQRfXmVM0Ck" },
-      { big:true, ko:"라오지스 IFC몰점 (12/29 점심)", zh:"老吉士(上海国金中心商场店)", addr:"上海国金中心商场3楼", url:"https://surl.amap.com/GmNCAdre1t" },
-      { big:true, ko:"주가각 관광객 센터", zh:"朱家角古镇游客中心" },
+      ...["hotel","taikoo","first","bund","ifc","disney","zjj","sha","pvg"].map(k=>({big:true, ...SPOT[k]})),
     ],
     "💬 호텔 프런트에 보여주기": [
       { big:true, msg:true, ko:"라오지스 예약 부탁 (12/29 11:00 · 3인)", zh:HOTEL_MSG },
@@ -791,6 +811,11 @@ let todayIdx = -1;
     `<a href="#day-${i}" style="left:${i/n*100}%;width:${100/n}%"><span>${areaName[d.area]}</span></a>`).join("");
 })();
 
+/* 택시 도착지 칸 */
+const amapUrl = p => p.url || "https://uri.amap.com/search?keyword="+encodeURIComponent(p.zh)+"&city=310000";
+const goBox = k => { const p = SPOT[k], full = p.zh+(p.addr?"&#10;"+p.addr:"");
+  return `<span class="go"><span class="go-t">🚕 찍을 곳 · ${p.ko}</span><span class="go-z">${p.zh}</span><span class="go-b"><button class="cg-btn" type="button" data-big="${full}" data-bigko="${p.ko}">크게</button><button class="cg-btn" type="button" data-copy="${p.zh}">복사</button><a class="cg-btn map" href="${amapUrl(p).replace(/&/g,'&amp;')}" target="_blank" rel="noopener">고덕 ↗</a></span></span>`; };
+
 /* 일정 */
 $("#days").innerHTML = DATA.days.map((d,i)=>`
   <article class="day c-${d.area}${i===todayIdx?' today':''}" id="day-${i}">
@@ -801,7 +826,7 @@ $("#days").innerHTML = DATA.days.map((d,i)=>`
       <canvas data-icon="${d.icon}" aria-hidden="true"></canvas>
     </div>
     <div class="day-r grain"><ul>
-      ${d.plan.map(p=>`<li><span class="t">${p.t}${p.k?`<small class="kst">${p.k}</small>`:''}</span><span>${p.hl?`<span class="hl">${p.x}</span>`:p.x}${p.draft?'<span class="draft">제안</span>':''}${p.n?`<span class="note">${p.n.replace(/\n/g,'<br>')}</span>`:''}${p.msg?'<button class="cg-btn msg-open" type="button">💬 호텔에 보여줄 메시지</button>':''}</span></li>`).join("")}
+      ${d.plan.map(p=>`<li><span class="t">${p.t}${p.k?`<small class="kst">${p.k}</small>`:''}</span><span>${p.hl?`<span class="hl">${p.x}</span>`:p.x}${p.draft?'<span class="draft">제안</span>':''}${p.n?`<span class="note">${p.n.replace(/\n/g,'<br>')}</span>`:''}${(p.go||[]).map(goBox).join('')}${p.msg?'<button class="cg-btn msg-open" type="button">💬 호텔에 보여줄 메시지</button>':''}</span></li>`).join("")}
     </ul></div>
   </article>`).join("");
 
@@ -886,7 +911,7 @@ $("#shorts-box").innerHTML = Object.entries(DATA.shortlists).map(([g,items])=>`
   let tt;
   const toast = m => { const t=$("#toast"); t.textContent=m; t.classList.add("on"); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove("on"),1600); };
   const fallback = txt => { const a=document.createElement("textarea"); a.value=txt; a.style.position="fixed"; a.style.opacity="0"; document.body.appendChild(a); a.select(); let ok=false; try{ok=document.execCommand("copy");}catch(e){} a.remove(); return ok; };
-  $("#cg-box").addEventListener("click", async e=>{
+  document.addEventListener("click", async e=>{
     const b = e.target.closest("[data-copy]"); if (!b) return;
     const txt = b.dataset.copy; let ok=false;
     try { await navigator.clipboard.writeText(txt); ok=true; } catch(err){ ok = fallback(txt); }
@@ -959,7 +984,7 @@ $("#shorts-box").innerHTML = Object.entries(DATA.shortlists).map(([g,items])=>`
   document.addEventListener("keydown", e=>{ if (e.key==="Escape"){ bv.hidden = true; closeSheet(); } });
   const hotel = DATA.places["🚕 택시용 — 기사님께 보여주기"][0];
   $("#taxi-btn").addEventListener("click", ()=>showBig(hotel.zh+"\n"+hotel.addr, hotel.ko));
-  $("#cg-box").addEventListener("click", e=>{ const b = e.target.closest("[data-big]"); if (b) showBig(b.dataset.big, b.dataset.bigko, b.closest("#hotel-msg")); });
+  document.addEventListener("click", e=>{ const b = e.target.closest("[data-big]"); if (b) showBig(b.dataset.big, b.dataset.bigko, b.closest("#hotel-msg")); });
   $("#days").addEventListener("click", e=>{ if (e.target.closest(".msg-open")) showBig(HOTEL_MSG, "라오지스 예약 부탁 · 12/29(화) 11:00 · 3인", true); });
 })();
 
