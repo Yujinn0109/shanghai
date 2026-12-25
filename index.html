@@ -196,6 +196,20 @@ section{margin-top:92px}
 .short-card .desc{font-size:13.5px;line-height:1.6;white-space:pre-line;color:#3F3A39}
 
 /* ---------- 복붙 · 고덕 ---------- */
+.od-how{list-style:none;counter-reset:od;display:flex;flex-wrap:wrap;gap:8px 22px;margin-bottom:18px;font-size:14px}
+.od-how li{counter-increment:od;display:flex;align-items:center;gap:8px}
+.od-how li::before{content:counter(od);flex:none;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;font-weight:600;display:grid;place-items:center}
+.od-grid{columns:3 320px;column-gap:18px}
+.od-card{background:var(--soft);border:var(--thin);border-radius:3px;break-inside:avoid;margin-bottom:18px}
+.od-h{display:flex;align-items:center;gap:10px;padding:13px 14px 11px 16px;border-bottom:.5px solid #8C867F}
+.od-h>div,.od-row>div{flex:1;min-width:0}
+.od-h b{display:block;font-size:16px;font-weight:700}
+.od-h .zh{display:block;font-family:var(--zh);font-size:15px;color:var(--red)}
+.od-n{font-size:13px;line-height:1.55;color:var(--sub);padding:10px 16px;border-bottom:1px solid var(--hair)}
+.od-row{display:flex;align-items:center;gap:6px;padding:9px 14px 9px 16px;border-bottom:1px solid var(--hair)}
+.od-row:last-child{border-bottom:none}
+.od-row .ko{display:block;font-size:13px;color:var(--sub)}
+.od-row .zh{display:block;font-family:var(--zh);font-size:16px;font-weight:500;line-height:1.4}
 .cg-tools{margin-bottom:18px}
 .cg-tools input{width:100%;max-width:460px;font:inherit;font-size:16px;padding:10px 14px;border:.5px solid #8C867F;border-radius:3px;background:#fff;-webkit-appearance:none}
 .cg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:18px;align-items:start}
@@ -237,6 +251,8 @@ section{margin-top:92px}
 
 @media(max-width:980px) and (min-width:761px){
   #days{grid-template-columns:1fr}
+  .nav a{font-size:13px}
+  .topbar .nav{gap:12px}
   .tears .off{transform:translate(0,20px) rotate(-14deg)}
   .day{max-width:620px;width:100%;margin:0 auto}
 }
@@ -280,13 +296,16 @@ section{margin-top:92px}
   .day{padding:26px 15px 10px}
   .day .x{font-size:16.5px}
   .day .note{font-size:14px}
-  .go .cg-btn,.cg-row .cg-btn,.msg-open{padding:9px 14px;font-size:14px;min-height:40px}
+  .go .cg-btn,.cg-row .cg-btn,.od-h .cg-btn,.od-row .cg-btn,.msg-open{padding:9px 14px;font-size:14px;min-height:40px}
   .go .cg-btn.map,.cg-row .cg-btn.map{display:inline-flex;align-items:center}
 
   .alert-grid,.res-grid,.cost-wrap,.map-grid,.check-grid,.short-grid,.cg-grid{grid-template-columns:minmax(0,1fr);gap:14px}
   .map-card iframe{height:220px}
   .check-col label{padding:12px 0;font-size:15px}
   .check-col input{width:22px;height:22px;margin-top:0}
+  .od-how{flex-direction:column}
+  .od-grid{columns:auto}
+  .od-card{margin-bottom:14px}
   .cg-tools{position:sticky;top:0;z-index:20;background:#fff;padding:8px 0;margin-bottom:8px}
   .cg-tools input{max-width:none}
   .footnote{margin-top:44px}
@@ -314,6 +333,7 @@ section{margin-top:92px}
       <a href="#maps">지도</a>
       <a href="#checklist">체크리스트</a>
       <a href="#shortlists">맛집·후보</a>
+      <a href="#order-in">음식 주문</a>
       <a href="#copy-go">복붙·고덕</a>
     </nav>
   </div>
@@ -413,6 +433,17 @@ section{margin-top:92px}
   <section id="shortlists">
     <div class="sec-head"><h2>On our minds<small class="kn">맛집 · 후보</small></h2><span class="ko">아직 확정 안 한 후보들 — 골라서 일정에 넣기</span></div>
     <div id="shorts-box"></div>
+  </section>
+
+  <section id="order-in">
+    <div class="sec-head"><h2>Order In<small class="kn">음식 주문</small></h2><span class="ko">메이투안(美团) 검색창에 가게 이름 → 메뉴 이름 순서로 붙여넣기</span></div>
+    <ol class="od-how">
+      <li>가게 이름을 복사해서 메이투안(美团)에 검색</li>
+      <li>가까운 지점을 골라 메뉴 이름으로 찾기</li>
+      <li>메모(备注)에 요청 문구 붙여넣기</li>
+    </ol>
+    <div class="od-grid" id="od-box"></div>
+    <p class="hint">지점마다 메뉴와 영업시간이 달라요. 메뉴가 안 보이면 이름 앞 두세 글자만 검색해보세요.</p>
   </section>
 
   <section id="copy-go">
@@ -656,6 +687,74 @@ const DATA = {
     ],
   },
 
+  /* 🛵 음식 주문 — shop/zh: 복사될 중국어, n: 메모, m: [한글, 중국어, "크게"면 크게 보기 버튼] */
+  orders: [
+    { ko:"배달 주소 · 요청 문구", n:"주소는 호텔, 메모(备注)는 필요한 것만 골라 붙여넣기", m:[
+      ["호텔 이름 (주소 검색용)", "上海金茂君悦大酒店"],
+      ["호텔 주소", "上海市浦东新区世纪大道88号"],
+      ["호텔 프런트에 맡겨주세요", "请放在酒店前台，谢谢"],
+      ["중국어를 못해요, 메시지로 보내주세요", "我不会说中文，请发消息，谢谢"],
+      ["소스 많이 주세요", "请多放酱料，谢谢"],
+      ["고수 빼주세요", "不要香菜"],
+      ["조금만 맵게", "微辣"],
+      ["안 맵게", "不要辣"],
+      ["수저 3인분 주세요", "请给3份餐具"],
+      ["프런트에 보여주기: 배달 왔나요?", "您好，我点的外卖到了吗？在哪里可以取？", 1],
+    ]},
+    { ko:"홍쿠이지아 마라롱샤", zh:"红盔甲", n:"11:00~14:00 · 16:30~새벽 2:30 (인민광장점). 강 건너라 호텔까지 배달되는지 먼저 확인하기", m:[
+      ["머리 뗀 마라롱샤 (먹기 편함)", "去头抽筋麻小龙虾"],
+      ["머리 뗀 마늘 롱샤", "去头去筋蒜蓉小龙虾"],
+      ["마늘 롱샤", "蒜蓉大虾"],
+      ["차갑게 먹는 롱샤", "精品冰镇龙虾"],
+      ["옥수수튀김", "避风塘玉米"],
+      ["XO소스 볶음밥", "XO酱炒饭"],
+    ]},
+    { ko:"레드립스 마라반", zh:"红唇串串香", n:"재료를 고른 뒤 '超级麻酱麻辣拌'을 꼭 같이 담아야 마라반으로 와요. Redlips로도 검색돼요. 홍이플라자점 10:00~22:00", m:[
+      ["땅콩소스 마라반 ⭐ 꼭 선택", "超级麻酱麻辣拌"],
+      ["소고기", "肥牛"],
+      ["새우볼", "虾滑"],
+      ["배추", "娃娃菜"],
+      ["팽이버섯", "金针菇"],
+      ["푸주", "腐竹"],
+      ["넓적당면", "宽粉"],
+      ["감자", "土豆"],
+      ["메추리알", "鹌鹑蛋"],
+      ["우동사리", "乌冬面"],
+    ]},
+    { ko:"원기운교 (유안지윈지아오)", zh:"袁记云饺", n:"빨간 마라맛은 맛 선택에 麻辣가 있는지 보고 고르기", m:[
+      ["새우 게알 만두 ⭐", "鲜虾蟹籽云吞"],
+      ["마라맛", "麻辣"],
+    ]},
+    { ko:"점도덕", zh:"点都德", n:"광둥식 딤섬", m:[
+      ["홍미창펀 ⭐", "金沙红米肠"],
+      ["하가우 ⭐", "招牌虾饺皇"],
+      ["차슈 페이스트리", "叉烧酥"],
+      ["커스터드 번", "流沙包"],
+    ]},
+    { ko:"소양생전", zh:"小杨生煎", n:"바닥을 구운 육즙 만두. 국물이 뜨거우니 조심", m:[
+      ["고기 성젠", "鲜肉生煎"],
+      ["새우 성젠", "大虾生煎"],
+      ["냉이 성젠", "荠菜生煎"],
+    ]},
+    { ko:"패왕차희 (차지)", zh:"霸王茶姬", n:"자스민 밀크티가 대표 메뉴", m:[
+      ["자스민 밀크티 ⭐", "伯牙绝弦"],
+      ["저카페인 자스민 밀크티", "轻因·伯牙绝弦"],
+      ["덜 달게", "少糖"],
+      ["따뜻하게", "热"],
+      ["얼음 적게", "少冰"],
+    ]},
+    { ko:"아마수작", zh:"阿嬷手作", n:"물소젖 밀크티로 유명한 집", m:[
+      ["찹쌀 모찌 밀크티 (토란 · 치즈폼)", "打·米麻薯"],
+    ]},
+    { ko:"체궈나우 (조각 과일)", zh:"切果NOW", n:"깎아서 담아주는 과일. 야식 후식으로", m:[
+      ["망고", "芒果"],
+      ["파인애플", "菠萝"],
+      ["딸기", "草莓"],
+      ["샤인머스캣", "阳光玫瑰"],
+      ["수박", "西瓜"],
+    ]},
+  ],
+
   /* 📋 복붙 · 고덕지도 — zh: 복사될 중국어(검색창에 붙여넣기) / url: 고덕지도 링크 */
   places: {
     "🚕 택시용 — 기사님께 보여주기": [
@@ -679,7 +778,7 @@ const DATA = {
       { ko:"루이씽커피", zh:"瑞幸咖啡" },
       { ko:"차지", zh:"霸王茶姬" },
       { ko:"패왕차희 우캉루 점", zh:"霸王茶姬", url:"https://surl.amap.com/xs2Dnul3bv9" },
-      { ko:"아마수작", zh:"阿玛手作" },
+      { ko:"아마수작", zh:"阿嬷手作" },
       { ko:"모어요거트", zh:"茉酸奶" },
       { ko:"주광옥훠궈 인민광장점", zh:"朱光玉火锅馆(人民广场店)", addr:"上海市黄浦区福州路555号", url:"https://surl.amap.com/y1Ls2kxg5FL" },
       { ko:"하이디라오 정대광장점 ⭐ 12/29 심야 훠궈", zh:"海底捞火锅(正大广场店)", addr:"上海市浦东新区陆家嘴西路168号正大广场" },
@@ -934,6 +1033,14 @@ $("#shorts-box").innerHTML = Object.entries(DATA.shortlists).map(([g,items])=>`
     ${items.map(s=>`<div class="short-card"><div class="nm">${s.name}</div><div class="loc">${s.loc}</div><span class="price">${s.price}</span><div class="desc">${s.desc}</div></div>`).join("")}
   </div></div>`).join("");
 
+/* 음식 주문 */
+$("#od-box").innerHTML = DATA.orders.map(o=>`
+  <div class="od-card">
+    <div class="od-h"><div><b>${o.ko}</b>${o.zh?`<span class="zh">${o.zh}</span>`:""}</div>${o.zh?`<button class="cg-btn map" type="button" data-copy="${o.zh}">가게 복사</button>`:""}</div>
+    ${o.n?`<p class="od-n">${o.n}</p>`:""}
+    ${o.m.map(([ko,zh,big])=>`<div class="od-row"><div><span class="ko">${ko}</span><span class="zh">${zh}</span></div>${big?`<button class="cg-btn" type="button" data-msg data-big="${zh}" data-bigko="${ko}">크게</button>`:""}<button class="cg-btn" type="button" data-copy="${zh}" aria-label="${ko} 중국어 복사">복사</button></div>`).join("")}
+  </div>`).join("");
+
 /* 복붙 · 고덕지도 */
 (function(){
   const esc = t => String(t).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
@@ -1010,7 +1117,7 @@ $("#shorts-box").innerHTML = Object.entries(DATA.shortlists).map(([g,items])=>`
 
   /* 전체 메뉴 시트 */
   const sheet = $("#msheet");
-  const links = [["#itinerary","🗓 일정"],["#copy-go","📋 복붙 · 고덕"],["#shortlists","🥟 맛집 · 후보"],["#maps","🗺 지도"],["#booking-alert","⏰ 예약알림"],["#reservations","🎫 예약 내역"],["#essentials","📶 필수정보"],["#extra-costs","💸 경비"],["#checklist","✅ 체크리스트"]];
+  const links = [["#itinerary","🗓 일정"],["#copy-go","📋 복붙 · 고덕"],["#order-in","🛵 음식 주문"],["#shortlists","🥟 맛집 · 후보"],["#maps","🗺 지도"],["#booking-alert","⏰ 예약알림"],["#reservations","🎫 예약 내역"],["#essentials","📶 필수정보"],["#extra-costs","💸 경비"],["#checklist","✅ 체크리스트"]];
   $("#msheet-grid").innerHTML = links.map(([h,t])=>`<a href="${h}">${t}</a>`).join("");
   function closeSheet(){ sheet.hidden = true; }
   $("#more-btn").addEventListener("click", ()=>{ sheet.hidden = false; });
@@ -1023,7 +1130,7 @@ $("#shorts-box").innerHTML = Object.entries(DATA.shortlists).map(([g,items])=>`
   document.addEventListener("keydown", e=>{ if (e.key==="Escape"){ bv.hidden = true; closeSheet(); } });
   const hotel = DATA.places["🚕 택시용 — 기사님께 보여주기"][0];
   $("#taxi-btn").addEventListener("click", ()=>showBig(hotel.zh+"\n"+hotel.addr, hotel.ko));
-  document.addEventListener("click", e=>{ const b = e.target.closest("[data-big]"); if (b) showBig(b.dataset.big, b.dataset.bigko, b.closest("#hotel-msg")); });
+  document.addEventListener("click", e=>{ const b = e.target.closest("[data-big]"); if (b) showBig(b.dataset.big, b.dataset.bigko, b.closest("#hotel-msg,[data-msg]")); });
   $("#days").addEventListener("click", e=>{ if (e.target.closest(".msg-open")) showBig(HOTEL_MSG, "라오지스 예약 부탁 · 12/29(화) 11:00 · 3인", true); });
 })();
 </script>
